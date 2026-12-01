@@ -83,6 +83,7 @@ class AuthController extends Controller
             'sub' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'role' => $user->role,
         ]);
 
         return response()->json([
@@ -93,6 +94,7 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'role' => $user->role,
             ],
         ], $status);
     }

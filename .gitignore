@@ -1,7 +1,11 @@
 # Dependency / generated folders
 node_modules/
 .expo/
+vendor/
 package-lock.json
+
+# Laravel environment (jangan commit file .env asli)
+.env
 
 # Materi PPT berukuran besar (tidak perlu masuk repository)
 PPT/

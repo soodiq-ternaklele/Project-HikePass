@@ -1,27 +1,5 @@
 ﻿<?php
-/**
- * ============================================================================
- *  HIKEPASS - HALAMAN UTAMA (TASK 01, 02, 03)
- * ============================================================================
- *  BAGIAN A - PROSES DATA (TASK 02)
- *    1. Memanggil file data & fungsi bantu
- *    2. Menghitung sisa kuota, persentase, dan masa berlaku pass
- *    3. Membaca parameter filter dari URL (GET) lalu memfilter data
- *    4. Menentukan warna badge dengan pengondisian (if / elseif / else)
- *
- *  BAGIAN B - OUTPUT HTML (TASK 01 & TASK 03)
- *    1. Navbar
- *    2. Kartu Pass utama      -> $namaPendaki, $idPass, $statusPass
- *    3. Statistik ringkasan    -> $totalKuota, $kuotaTerpakai, $sisaKuota
- *    4. Timeline masa berlaku  -> loop FOR
- *    5. Program Prioritas      -> loop FOREACH $daftarProgram
- *    6. Kartu Jalur Gunung     -> loop FOREACH $daftarGunungTampil + filter
- *    7. Riwayat E-Ticket       -> loop FOREACH $daftarTiketTampil + filter
- *
- *  Prinsip: tidak ada data HikePass yang ditulis manual di dalam HTML.
- *  Seluruh isi halaman di-generate oleh PHP dari includes/data.php.
- * ============================================================================
- */
+
 
 /* ===========================================================================
  * BAGIAN A - PROSES DATA (TASK 02)
@@ -32,7 +10,7 @@ require_once __DIR__ . '/includes/data.php';
 require_once __DIR__ . '/includes/functions.php';
 
 // --- 2. Perhitungan dari data mentah -------------------------------------
-// Sisa kuota = total kuota - kuota yang sudah terpakai (rumus sesuai Task 02)
+
 $kuotaTerpakai = array_sum(array_column($daftarProgram, 'terpakai'));  // 35
 $sisaKuota     = $totalKuota - $kuotaTerpakai;                          // 15
 $persenPakai   = persen($kuotaTerpakai, $totalKuota);                  // 70%

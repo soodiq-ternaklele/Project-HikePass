@@ -12,10 +12,22 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Member default
         User::updateOrCreate(
             ['email' => 'user@example.com'],
             [
                 'name' => 'Aris Setiawan',
+                'role' => 'member',
+                'password' => 'password',
+            ],
+        );
+
+        // Admin default
+        User::updateOrCreate(
+            ['email' => 'admin@example.com'],
+            [
+                'name' => 'Admin PresidentKu',
+                'role' => 'admin',
                 'password' => 'password',
             ],
         );

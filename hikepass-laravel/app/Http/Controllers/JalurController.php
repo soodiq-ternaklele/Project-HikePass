@@ -5,13 +5,29 @@ namespace App\Http\Controllers;
 use App\Models\Jalur;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 /**
  * Pengelolaan jalur pendakian HikePass (CRUD).
+ * Hanya admin yang dapat menambah, mengubah, dan menghapus jalur.
  */
 class JalurController extends Controller
 {
+    /**
+     * Memastikan pengguna adalah admin.
+     */
+    private function requireAdmin(): ?RedirectResponse
+    {
+        if (! Auth::user()?->isAdmin()) {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'Hanya admin yang dapat mengakses halaman ini.');
+        }
+
+        return null;
+    }
+
     public function index(): View
     {
         $jalurs = Jalur::query()->orderBy('gunung')->orderBy('nama')->get();
@@ -21,11 +37,19 @@ class JalurController extends Controller
 
     public function create(): View
     {
+        if ($redirect = $this->requireAdmin()) {
+            return $redirect;
+        }
+
         return view('jalur.create');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        if ($redirect = $this->requireAdmin()) {
+            return $redirect;
+        }
+
         Jalur::create($this->validated($request));
 
         return redirect()
@@ -40,11 +64,19 @@ class JalurController extends Controller
 
     public function edit(Jalur $jalur): View
     {
+        if ($redirect = $this->requireAdmin()) {
+            return $redirect;
+        }
+
         return view('jalur.edit', compact('jalur'));
     }
 
     public function update(Request $request, Jalur $jalur): RedirectResponse
     {
+        if ($redirect = $this->requireAdmin()) {
+            return $redirect;
+        }
+
         $jalur->update($this->validated($request));
 
         return redirect()
@@ -54,6 +86,10 @@ class JalurController extends Controller
 
     public function destroy(Jalur $jalur): RedirectResponse
     {
+        if ($redirect = $this->requireAdmin()) {
+            return $redirect;
+        }
+
         $jalur->delete();
 
         return redirect()

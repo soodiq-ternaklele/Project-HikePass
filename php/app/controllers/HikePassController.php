@@ -1,15 +1,5 @@
 <?php
-/**
- * ============================================================================
- *  HIKEPASS - CONTROLLER (PERTEMUAN 7 - MVC)
- * ============================================================================
- *  Controller menerima request, meminta data ke Model, lalu mengirim data
- *  tersebut ke View. Controller TIDAK berisi HTML.
- *
- *  Alur:
- *      Request ($_GET) -> HikePassController -> HikePass (Model) -> View
- * ============================================================================
- */
+
 
 require_once __DIR__ . '/../models/HikePass.php';
 

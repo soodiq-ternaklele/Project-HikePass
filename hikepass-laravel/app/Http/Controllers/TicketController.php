@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Jalur;
 use App\Models\Ticket;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,9 +37,12 @@ class TicketController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('tiket.create');
+        $jalurId = $request->query('jalur_id');
+        $jalur = $jalurId ? Jalur::find($jalurId) : null;
+
+        return view('tiket.create', compact('jalur'));
     }
 
     public function store(Request $request): RedirectResponse
