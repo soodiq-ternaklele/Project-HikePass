@@ -405,7 +405,13 @@ function changeRole(role) {
   } else if (role === 'program') {
     navPendaki.classList.add('role-hidden');
     switchTab('program');
-    showToast('Mode Program: silakan login terlebih dahulu', 'info');
+    // Kunci token yang sama dengan TOKEN_KEY di program-api.js.
+    showToast(
+      localStorage.getItem('hikepass_api_token')
+        ? 'Mode Program: memuat data program...'
+        : 'Mode Program: silakan login terlebih dahulu',
+      'info'
+    );
   }
 }
 

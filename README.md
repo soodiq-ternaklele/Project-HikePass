@@ -201,11 +201,11 @@ cd hikepass-laravel
 php artisan test
 ```
 
-65 test / 253 assertion mencakup registrasi/login/logout web, CRUD jalur &
+68 test / 262 assertion mencakup registrasi/login/logout web, CRUD jalur &
 tiket, pencarian/filter, validasi, CRUD program web + upload gambar (validasi
 gambar & ukuran, ganti/hapus file), registrasi API + JWT, protected API, CRUD
 API jalur & program (termasuk multipart `_method=PUT` dan alias field `gambar`),
-serta status code 200/201/401/404/422.
+CORS preflight & header origin, serta status code 200/201/401/404/422.
 
 ## Akun Demo
 

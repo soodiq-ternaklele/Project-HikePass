@@ -27,7 +27,7 @@ saat login (`POST /api/login`).
 - Session auth bawaan Laravel untuk halaman web
 - Tailwind CSS (CDN) + Font Awesome untuk tampilan panel
 - Mode Program Week 13: section di `../index.html` + modul `../program-api.js`
-- PHPUnit — 65 test, 253 assertion
+- PHPUnit — 68 test, 262 assertion
 
 ---
 
@@ -518,7 +518,7 @@ cd hikepass-laravel
 php artisan test
 ```
 
-65 test / 253 assertion, mencakup:
+68 test / 262 assertion, mencakup:
 
 - Halaman login/registrasi, registrasi akun, login sukses & gagal, logout.
 - Pengunjung tanpa login diarahkan ke `/login`.
@@ -534,6 +534,8 @@ php artisan test
 - CRUD API program + upload gambar: field `image` & alias `gambar`, validasi
   422, multipart `_method=PUT`, update tanpa gambar mempertahankan gambar lama,
   hapus membersihkan file.
+- CORS Week 13: preflight & request nyata dari origin yang diizinkan
+  (`FRONTEND_URL`) membawa `Access-Control-Allow-Origin`; origin lain tidak.
 
 > Catatan lingkungan: jika `php.ini` belum mengaktifkan ekstensi SQLite,
 > hapus tanda `;` pada `extension=pdo_sqlite` dan `extension=sqlite3` di
