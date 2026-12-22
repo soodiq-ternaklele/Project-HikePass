@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "HikePass · Jalur API (JWT)",
-    "description": "Koleksi pengujian REST API HikePass (jalur pendakian + tiket).\n\nCara pakai:\n1. Jalankan `php artisan serve` di folder hikepass-laravel.\n2. Import koleksi ini di Postman / Insomnia.\n3. Jalankan request \"Register (JWT)\" atau \"Login (JWT)\" — token otomatis disimpan ke variable {{token}}.\n4. Jalankan request CRUD Jalur.\n\nAkun demo: user@example.com / password",
+    "name": "HikePass · REST API (JWT)",
+    "description": "Koleksi pengujian REST API HikePass (jalur pendakian, program + upload gambar, dan CORS).\n\nCara pakai:\n1. Jalankan `php artisan serve` di folder hikepass-laravel.\n2. Import koleksi ini di Postman / Insomnia.\n3. Jalankan request \"Register (JWT)\" atau \"Login (JWT)\" — token otomatis disimpan ke variable {{token}}.\n4. Jalankan folder Jalur (CRUD JSON) dan Program (CRUD multipart + upload gambar).\n\nAkun demo: user@example.com / password",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -12,6 +12,10 @@
     {
       "key": "token",
       "value": ""
+    },
+    {
+      "key": "program_id",
+      "value": "1"
     }
   ],
   "item": [
@@ -231,10 +235,14 @@
             },
             "url": "{{base_url}}/api/jalur/4"
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "Program (JWT Protected + Upload Gambar)",
+      "item": [
         {
-          "name": "Alias /api/programs",
-          "description": "Alias kompatibilitas ketentuan tugas: mengembalikan data jalur yang sama.",
+          "name": "Daftar Program",
           "request": {
             "method": "GET",
             "header": [],
@@ -248,6 +256,206 @@
                 }
               ]
             },
+            "url": "{{base_url}}/api/programs"
+          }
+        },
+        {
+          "name": "Detail Program",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/programs/{{program_id}}"
+          }
+        },
+        {
+          "name": "Tambah Program (multipart + image)",
+          "description": "Pilih file gambar pada field image (wajib). Format JPG/PNG/WEBP/GIF, maksimal 2048 KB (2 MB). Field gambar juga diterima sebagai alias.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) {",
+                  "    pm.collectionVariables.set('program_id', body.data.id);",
+                  "}",
+                  "pm.test('Path gambar tersimpan', () => pm.expect(body.data.image).to.match(/^programs\\//));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "nama",
+                  "value": "Beasiswa",
+                  "type": "text"
+                },
+                {
+                  "key": "deskripsi",
+                  "value": "Program beasiswa untuk pelajar berprestasi.",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/programs"
+          }
+        },
+        {
+          "name": "Ubah Program (POST + _method=PUT)",
+          "description": "PHP tidak mem-parsing body multipart pada method PUT, sehingga update multipart dikirim lewat POST + _method=PUT. Field image opsional; biarkan kosong untuk mempertahankan gambar lama.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Nama program diperbarui', () => pm.expect(body.data.nama).to.eql('Beasiswa Unggulan'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "_method",
+                  "value": "PUT",
+                  "type": "text"
+                },
+                {
+                  "key": "nama",
+                  "value": "Beasiswa Unggulan",
+                  "type": "text"
+                },
+                {
+                  "key": "deskripsi",
+                  "value": "Program beasiswa untuk pelajar berprestasi (diperbarui).",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/programs/{{program_id}}"
+          }
+        },
+        {
+          "name": "Hapus Program",
+          "description": "Menghapus data program beserta file gambarnya dari storage.",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Pesan hapus', () => pm.expect(pm.response.json().message).to.eql('Program berhasil dihapus.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{base_url}}/api/programs/{{program_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CORS Test (Week 13)",
+      "item": [
+        {
+          "name": "Preflight Origin localhost:3000 (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 204', () => pm.response.to.have.status(204));",
+                  "pm.test('Origin diizinkan', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('http://localhost:3000'));",
+                  "pm.test('Method GET diizinkan', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Methods')).to.include('GET'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "GET"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "authorization,accept"
+              }
+            ],
             "url": "{{base_url}}/api/programs"
           }
         }
@@ -299,6 +507,26 @@
               }
             ],
             "url": "{{base_url}}/api/jalur"
+          }
+        },
+        {
+          "name": "Program Tanpa Token (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Pesan Unauthenticated', () => pm.expect(pm.response.json().message).to.eql('Unauthenticated.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/programs"
           }
         }
       ]

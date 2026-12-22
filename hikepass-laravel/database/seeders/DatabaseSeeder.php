@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             JalurSeeder::class,
             TicketSeeder::class,
+            ProgramSeeder::class,
         ]);
     }
 }

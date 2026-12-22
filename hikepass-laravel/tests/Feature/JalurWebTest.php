@@ -20,7 +20,8 @@ class JalurWebTest extends TestCase
 
         $this->seed();
 
-        $this->actingAs(User::query()->where('email', 'user@example.com')->firstOrFail());
+        // Pengelolaan jalur (create/update/delete) hanya untuk admin.
+        $this->actingAs(User::query()->where('email', 'admin@example.com')->firstOrFail());
     }
 
     public function test_dashboard_menampilkan_ringkasan(): void

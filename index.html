@@ -58,6 +58,7 @@
               <option value="pendaki">🧑‍🌾 Mode: Pendaki</option>
               <option value="ranger">🛡️ Mode: Ranger Pos</option>
               <option value="admin">⚙ Mode: Admin Pengelola</option>
+              <option value="program">🔐 Mode: Program</option>
             </select>
           </div>
         </div>
@@ -377,6 +378,118 @@
       </div>
     </section>
 
+    <!-- 7. VIEW: PROGRAM MANAGEMENT (Week 13 - REST API + CORS) -->
+    <section id="view-program" class="view-section hidden">
+      <div class="max-w-5xl mx-auto">
+        <div class="mb-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-semibold uppercase tracking-wide border border-emerald-500/30 mb-2">
+            <i class="fa-solid fa-plug-circle-bolt"></i> Week 13 &middot; REST API + CORS
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Program Management</h2>
+          <p class="text-slate-400 text-sm">Kelola data program melalui REST API Laravel dengan autentikasi JWT dan upload gambar.</p>
+        </div>
+
+        <!-- LOGIN GATE (JWT) -->
+        <section id="program-login-view" class="bg-slate-800 border border-slate-700 rounded-2xl p-6 sm:p-8 max-w-md mx-auto shadow-xl">
+          <div class="text-center mb-6">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto text-2xl mb-3">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white">Masuk ke Mode Program</h3>
+            <p class="text-slate-400 text-xs mt-1">Login dengan email dan password untuk mendapatkan token JWT sebelum mengelola program.</p>
+          </div>
+
+          <form id="program-login-form" class="space-y-4" novalidate>
+            <div>
+              <label for="program-login-email" class="block text-xs font-semibold text-slate-300 mb-1">Email / Username</label>
+              <input id="program-login-email" name="email" type="email" autocomplete="username" class="input-field" placeholder="user@example.com" required>
+            </div>
+            <div>
+              <label for="program-login-password" class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+              <input id="program-login-password" name="password" type="password" autocomplete="current-password" class="input-field" placeholder="password" required>
+            </div>
+            <p id="program-login-error" class="hidden text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></p>
+            <button id="program-login-submit" type="submit" class="btn-primary w-full py-2.5">
+              <i class="fa-solid fa-right-to-bracket mr-2"></i> Masuk
+            </button>
+          </form>
+
+          <div class="mt-4 p-3 bg-slate-900/70 border border-slate-700 rounded-xl text-[11px] text-slate-400 space-y-1">
+            <p><i class="fa-solid fa-circle-info text-emerald-400 mr-1"></i> Akun demo: <code class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-emerald-300 font-mono">user@example.com</code> / <code class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-emerald-300 font-mono">password</code></p>
+            <p>Base URL API: <code id="program-api-origin-label" class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-700 text-emerald-300 font-mono"></code></p>
+          </div>
+        </section>
+
+        <!-- APP (CRUD PROGRAM) -->
+        <section id="program-app-view" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold border border-emerald-500/30">
+                <i class="fa-solid fa-key"></i> JWT Bearer
+              </span>
+              <span id="program-user-name" class="text-xs text-slate-400"></span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="program-refresh-btn" type="button" class="btn-secondary px-3 py-2 text-xs">
+                <i class="fa-solid fa-rotate-right mr-1.5"></i> Muat Ulang
+              </button>
+              <button id="program-add-btn" type="button" class="btn-primary px-3 py-2 text-xs">
+                <i class="fa-solid fa-plus mr-1.5"></i> Tambah Program
+              </button>
+              <button id="program-logout-btn" type="button" class="btn-secondary px-3 py-2 text-xs">
+                <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Logout
+              </button>
+            </div>
+          </div>
+
+          <div id="program-alert" class="hidden text-xs rounded-xl px-4 py-3 border"></div>
+
+          <!-- Form tambah / edit -->
+          <section id="program-form-panel" class="hidden scroll-mt-24 bg-slate-800 border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <div class="flex items-center justify-between gap-3 mb-5">
+              <h3 id="program-form-title" class="text-lg font-bold text-white">Tambah Program</h3>
+              <button id="program-cancel-form-top" type="button" class="btn-secondary px-3 py-1.5 text-xs">Tutup</button>
+            </div>
+
+            <form id="program-form" class="space-y-4" novalidate>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="program-nama" class="block text-xs font-semibold text-slate-300 mb-1">Nama Program</label>
+                  <input id="program-nama" name="nama" type="text" maxlength="100" class="input-field" placeholder="Contoh: Pendidikan" required>
+                </div>
+
+                <div>
+                  <label for="program-image" class="block text-xs font-semibold text-slate-300 mb-1">Gambar Program <span id="program-image-required-label" class="text-slate-500 font-normal">(wajib)</span></label>
+                  <input id="program-image" name="image" type="file" accept="image/*" class="block w-full text-xs text-slate-400 file:mr-3 file:px-3 file:py-2 file:rounded-lg file:border-0 file:bg-slate-700 file:text-slate-100 file:text-xs file:font-semibold hover:file:bg-slate-600">
+                  <p id="program-image-help" class="text-[11px] text-slate-500 mt-1">Format gambar (JPG, PNG, WEBP, GIF), maksimal 2 MB.</p>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label for="program-deskripsi" class="block text-xs font-semibold text-slate-300 mb-1">Deskripsi</label>
+                  <textarea id="program-deskripsi" name="deskripsi" rows="3" class="input-field" placeholder="Keterangan singkat program..." required></textarea>
+                </div>
+
+                <div class="sm:col-span-2 flex items-center gap-3 p-3 bg-slate-900/60 rounded-xl border border-slate-700">
+                  <img id="program-image-preview" class="hidden w-28 h-20 object-cover rounded-lg border border-slate-700 bg-slate-950" alt="Pratinjau gambar program">
+                  <span id="program-image-empty" class="text-xs text-slate-400">Belum ada gambar.</span>
+                </div>
+
+                <p id="program-form-errors" class="hidden sm:col-span-2 text-xs text-red-300 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></p>
+
+                <div class="sm:col-span-2 flex flex-wrap gap-2 pt-3 border-t border-slate-700">
+                  <button id="program-submit-btn" type="submit" class="btn-primary px-4 py-2 text-xs">Simpan Program</button>
+                  <button id="program-reset-btn" type="button" class="btn-secondary px-4 py-2 text-xs">Batal</button>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <div id="program-list-status" class="text-center py-8 px-4 rounded-2xl border border-dashed border-slate-700 text-sm text-slate-400">Memuat data program...</div>
+          <div id="program-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+      </div>
+    </section>
+
   </main>
 
   <!-- ================= MOBILE BOTTOM NAVIGATION ================= -->
@@ -474,6 +587,7 @@
 
   <!-- Custom App Script JS -->
   <script src="script.js"></script>
+  <script src="program-api.js"></script>
 </body>
 </html>
 

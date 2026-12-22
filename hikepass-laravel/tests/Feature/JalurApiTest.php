@@ -136,7 +136,7 @@ class JalurApiTest extends TestCase
             ->assertJsonPath('data.0.gunung', 'Gunung Gede');
     }
 
-    public function test_alias_api_programs_tetap_berjalan(): void
+    public function test_api_programs_menampilkan_data_awal_200(): void
     {
         $this->getJson('/api/programs', $this->authHeaders())
             ->assertOk()

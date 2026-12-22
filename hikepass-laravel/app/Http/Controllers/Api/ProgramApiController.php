@@ -6,15 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Models\Program;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * REST API program PresidentKu.
  *
  * GET    /api/programs        -> 200 daftar program
- * POST   /api/programs        -> 201 program dibuat
+ * POST   /api/programs        -> 201 program dibuat (multipart, field image/gambar)
  * GET    /api/programs/{id}   -> 200 detail program
- * PUT    /api/programs/{id}   -> 200 program diperbarui
+ * PUT    /api/programs/{id}   -> 200 program diperbarui (multipart, image opsional)
  * DELETE /api/programs/{id}   -> 200 program dihapus
+ *
+ * Seluruh endpoint dilindungi middleware "jwt" (Authorization: Bearer <token>).
  */
 class ProgramApiController extends Controller
 {
@@ -35,7 +38,11 @@ class ProgramApiController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
-        $program = Program::create($this->validated($request));
+        $this->normalizeImageInput($request);
+        $validated = $this->validated($request, requireImage: true);
+        $validated['image'] = $request->file('image')->store('programs', 'public');
+
+        $program = Program::create($validated);
 
         return response()->json([
             'message' => 'Program berhasil dibuat.',
@@ -55,11 +62,29 @@ class ProgramApiController extends Controller
 
     /**
      * Memperbarui data program berdasarkan ID (200).
+     *
+     * Field gambar (image/gambar) opsional. Jika tidak dikirim, path gambar
+     * lama tetap dipertahankan. Jika dikirim, file lama dihapus.
      */
     public function update(Request $request, string $id): JsonResponse
     {
         $program = Program::findOrFail($id);
-        $program->update($this->validated($request));
+
+        $this->normalizeImageInput($request);
+        $validated = $this->validated($request, requireImage: false);
+        $newImage = $request->file('image');
+
+        if ($newImage) {
+            $oldImage = $program->image;
+            $validated['image'] = $newImage->store('programs', 'public');
+            $program->update($validated);
+
+            if ($oldImage) {
+                Storage::disk('public')->delete($oldImage);
+            }
+        } else {
+            $program->update($validated);
+        }
 
         return response()->json([
             'message' => 'Program berhasil diperbarui.',
@@ -68,11 +93,18 @@ class ProgramApiController extends Controller
     }
 
     /**
-     * Menghapus data program berdasarkan ID (200).
+     * Menghapus data program beserta file gambarnya (200).
      */
     public function destroy(string $id): JsonResponse
     {
-        Program::findOrFail($id)->delete();
+        $program = Program::findOrFail($id);
+        $image = $program->image;
+
+        $program->delete();
+
+        if ($image) {
+            Storage::disk('public')->delete($image);
+        }
 
         return response()->json([
             'message' => 'Program berhasil dihapus.',
@@ -80,19 +112,39 @@ class ProgramApiController extends Controller
     }
 
     /**
+     * Menerima alias field "gambar" (contoh slide Week 13) dengan tetap
+     * memakai nama kanonik "image" sesuai Week 12.
+     */
+    private function normalizeImageInput(Request $request): void
+    {
+        // Akses FileBag mentah (bukan $request->file()) agar cache convertedFiles
+        // Laravel belum terisi sebelum field "image" disisipkan.
+        if (! $request->files->has('image') && $request->files->has('gambar')) {
+            $request->files->set('image', $request->files->get('gambar'));
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
-    private function validated(Request $request): array
+    private function validated(Request $request, bool $requireImage): array
     {
+        $imageRules = ($requireImage ? 'required' : 'nullable').'|image|max:2048';
+
         $validated = $request->validate(
             [
                 'nama' => 'required|max:100',
                 'deskripsi' => 'required',
+                'image' => $imageRules,
             ],
             [
                 'nama.required' => 'Nama program wajib diisi.',
                 'nama.max' => 'Nama program maksimal 100 karakter.',
                 'deskripsi.required' => 'Deskripsi wajib diisi.',
+                'image.required' => 'Gambar program wajib dipilih.',
+                'image.image' => 'File harus berupa gambar (JPG, PNG, WEBP, atau GIF).',
+                'image.max' => 'Ukuran gambar maksimal 2048 KB (2 MB).',
+                'image.uploaded' => 'Ukuran gambar melebihi batas upload server.',
             ],
         );
 

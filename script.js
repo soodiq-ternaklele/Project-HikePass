@@ -379,6 +379,7 @@ function switchTab(tabId) {
   if (tabId === 'kuota') renderKuotaView();
   if (tabId === 'riwayat') renderHistory();
   if (tabId === 'admin') renderAdminView();
+  if (tabId === 'program' && window.HikePassProgram) window.HikePassProgram.onEnter();
 }
 
 function changeRole(role) {
@@ -401,6 +402,10 @@ function changeRole(role) {
     navPendaki.classList.add('role-hidden');
     switchTab('admin');
     showToast('Mode beralih ke Admin Pengelola', 'info');
+  } else if (role === 'program') {
+    navPendaki.classList.add('role-hidden');
+    switchTab('program');
+    showToast('Mode Program: silakan login terlebih dahulu', 'info');
   }
 }
 

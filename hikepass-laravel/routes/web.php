@@ -35,5 +35,5 @@ Route::middleware('auth')->group(function () {
     Route::resource('jalur', JalurController::class);
     Route::resource('tiket', TicketController::class);
 
-    Route::resource('programs', ProgramController::class);
+    Route::resource('programs', ProgramController::class)->except(['show']);
 });

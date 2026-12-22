@@ -23,10 +23,6 @@
 
 @php
     $user = auth()->user();
-    $initials = $user ? strtoupper(collect(explode(' ', $user->name))->filter()->take(2)->map(fn ($part) => mb_substr($part, 0, 1))->implode('')) : 'HP';
-    $roleBadge = $user && $user->isAdmin()
-      ? '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold border border-emerald-500/20"><i class="fa-solid fa-shield-halved"></i> Admin</span>'
-      : '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-semibold border border-slate-700"><i class="fa-solid fa-user"></i> Member</span>';
 @endphp
 
 <nav class="fixed top-0 left-0 right-0 z-50 glass">
@@ -64,7 +60,15 @@
       <div class="flex items-center gap-3">
         @if ($user)
           <div class="hidden sm:flex items-center gap-3 px-4 py-1.5 rounded-full bg-slate-900/50 border border-slate-800">
-            <span class="text-slate-400">{{ $roleBadge }}</span>
+            @if ($user->isAdmin())
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold border border-emerald-500/20">
+                <i class="fa-solid fa-shield-halved"></i> Admin
+              </span>
+            @else
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 text-[10px] font-semibold border border-slate-700">
+                <i class="fa-solid fa-user"></i> Member
+              </span>
+            @endif
             <span class="text-slate-300 text-sm truncate max-w-xs">{{ $user->name }}</span>
             <span class="text-[10px] text-slate-500 truncate max-w-xs">{{ $user->email }}</span>
           </div>

@@ -15,5 +15,6 @@ class Program extends Model
     protected $fillable = [
         'nama',
         'deskripsi',
+        'image',
     ];
 }

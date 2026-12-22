@@ -21,7 +21,9 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('jwt')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
 
-    Route::apiResource('jalur', JalurApiController::class);
+    // Diberi prefix nama "api." agar tidak bentrok dengan route name resource web
+    // (jalur.index / programs.index) yang dipakai redirect controller halaman.
+    Route::apiResource('jalur', JalurApiController::class)->names('api.jalur');
 
-    Route::apiResource('programs', ProgramApiController::class);
+    Route::apiResource('programs', ProgramApiController::class)->names('api.programs');
 });

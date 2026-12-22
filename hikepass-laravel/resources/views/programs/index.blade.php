@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Program Management · PresidentKu')
+@section('title', 'Program Management - PresidentKu')
 
 @section('content')
 
@@ -20,6 +20,7 @@
         <thead>
           <tr class="text-left text-[11px] uppercase tracking-wide text-slate-500">
             <th class="px-4 py-2.5 font-medium w-16">No</th>
+            <th class="px-4 py-2.5 font-medium w-28">Gambar</th>
             <th class="px-4 py-2.5 font-medium">Nama Program</th>
             <th class="px-4 py-2.5 font-medium w-64">Deskripsi</th>
             <th class="px-4 py-2.5 font-medium w-32 text-right">Aksi</th>
@@ -29,6 +30,17 @@
           @forelse ($programs as $program)
             <tr class="hover:bg-slate-800/40">
               <td class="px-4 py-3 text-slate-400">{{ $loop->iteration }}</td>
+              <td class="px-4 py-3">
+                @if ($program->image)
+                  <img src="{{ asset('storage/' . $program->image) }}"
+                       alt="Gambar {{ $program->nama }}"
+                       class="h-14 w-20 rounded-md border border-slate-700 object-cover">
+                @else
+                  <span class="inline-flex h-14 w-20 items-center justify-center rounded-md border border-dashed border-slate-700 px-1 text-center text-[10px] leading-tight text-slate-500">
+                    Tanpa gambar
+                  </span>
+                @endif
+              </td>
               <td class="px-4 py-3 font-medium text-slate-100">{{ $program->nama }}</td>
               <td class="px-4 py-3 text-slate-400">{{ $program->deskripsi }}</td>
               <td class="px-4 py-3">
@@ -46,7 +58,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="4" class="px-4 py-10 text-center">
+              <td colspan="5" class="px-4 py-10 text-center">
                 <p class="text-sm text-slate-400">Belum ada program PresidentKu.</p>
                 <a href="{{ route('programs.create') }}" class="mt-2 inline-block text-xs font-medium text-emerald-400 hover:text-emerald-300">Tambah program</a>
               </td>
